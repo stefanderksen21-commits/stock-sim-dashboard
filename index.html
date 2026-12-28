@@ -137,6 +137,25 @@ function render(){const s=S;const R=s.rules||{};const DEATH=R.death||5000;const 
  for(const b of B){const d=b.equity-DEATH;const st=!b.alive?'stop':(d<2500?'pause':'ok');const n=Object.keys(b.positions||{}).length;
   o+=`<button class="ov-row${b.alive?'':' dead'}" data-go="bot-${b.id}"><span class="ov-name"><span class="ampel ${st}"></span>${b.alive?'':'† '}${esc(b.name)}</span><span class="ov-open">${n} offen · ${levTag(b)}</span><span class="ov-bal">${usd(b.equity)}</span><span class="ov-pct ${cls(b.pnl_pct)}">${pct(b.pnl_pct)}</span></button>`}
  o+='</div><div class="hint">Tippe auf einen Bot für die Details.</div>';
+ // Schatten-Vergleich Dual Momentum Top 6 (28.12.2026) – eigener Track, NICHT Teil der Gesamtsumme oben
+ (function(){const H=s.shadow;if(!H||!H.start_money)return;
+  const pos=H.positions||{},pv=H.positions_value||{},pk=Object.keys(pos);
+  const nm=k=>esc((pos[k]&&pos[k].name)||k);
+  const d=x=>{x=String(x||'').slice(0,10).split('-');return x.length===3?x[2]+'.'+x[1]+'.'+x[0]:'–'};
+  const top=(H.preview_top6||[]).map(esc).join(' · ')||'–';
+  const spy=(H.spy_price!=null&&H.spy_sma200!=null)?'SPY '+f2(H.spy_price)+' '+(H.spy_above_sma200?'über':'unter')+' SMA200 '+f2(H.spy_sma200)+' → '+(H.spy_above_sma200?'Aktien erlaubt':'defensiv: 100 % SHY'):'SPY vs. SMA200: –';
+  o+='<div class="shadow-card" style="background:var(--card);border:1px dashed #bc8cff;border-radius:var(--radius);padding:12px 14px;margin:0 0 12px">'
+   +'<div><b style="color:#bc8cff">🧪 Schatten-Vergleich: Dual Momentum Top 6</b></div>'
+   +'<div class="small">Eigener Vergleichs-Track mit '+usd(H.start_money,0)+' Spielgeld · zählt <b>nicht</b> zur Gesamtsumme oben</div>'
+   +'<div style="display:flex;justify-content:space-between;align-items:end;margin-top:8px"><span style="font-size:24px;font-weight:750;font-variant-numeric:tabular-nums">'+usd(H.equity)+'</span><span class="'+cls(H.pnl_pct)+'" style="font-weight:700">'+pct(H.pnl_pct,2)+'</span></div>'
+   +'<div class="small" style="margin-top:4px">Status: <b>'+esc(H.status||'–')+'</b></div>'
+   +'<div class="small">Positionen: '+(pk.length?pk.map(k=>nm(k)+' '+usd(pv[k],0)).join(' · '):'keine – '+usd(H.cash,0)+' Bargeld')+'</div>'
+   +'<div class="small">'+spy+(H.preview_asof?' (Schluss '+d(H.preview_asof)+')':'')+'</div>'
+   +'<div class="small">Top-6-Vorschau: '+top+'</div>'
+   +'<div class="small">Nächstes Monatssignal: '+d(H.next_signal_date)+' · Ausführung am ersten Handelstag danach'+(H.last_rebalance?' · letztes Rebalancing '+d(H.last_rebalance.executed_day):'')+'</div>'
+   +'<div class="small" style="margin-top:4px;opacity:.8">Regeln: monatlich Top 6 nach 126-Tage-Momentum (nur über SMA200, Momentum &gt; 0), je 1/6; SPY unter SMA200 → 100 % SHY. Keine Stops. Backtest ab 2024: +83,2 % vs. SPY +61,4 %, aber tieferer Rückgang (−28,6 %). Stand '+(H.updated_at?tm(H.updated_at):'–')+'</div>'
+   +'</div>';
+ })();
  // Markt-Leiste
  const LP=s.last_prices||{},M=s.markets||{};
  const idxCard=(k)=>{const g=RS[k];const open=(M[k]||{}).open;return `<div class="mk"><div class="h">${g?IDX[g.sym]||esc(g.sym):MK[k]} <span class="oc ${open?'on':'off'}">${open?'offen':'zu'}</span></div>${g?`<b>${f2(g.close)}</b><div class="s"><span class="trend ${g.ok?'ok':'no'}">${g.ok?'▲ über':'▼ unter'} SMA${g.sma_n}</span> ${f2(g.sma,0)}</div>`:'<b>–</b><div class="s">kein Filter</div>'}</div>`};
