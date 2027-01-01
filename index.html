@@ -375,6 +375,35 @@ details.dm6{border-color:rgba(185,156,255,.35)}
 .ranges{justify-self:start}
 .hero{overflow:hidden}
 
+
+/* 01.01.2027: Bot-Bilanz vs. Einfach halten */
+.rank-score{grid-column:1/-1;grid-row:3;display:flex;flex-wrap:wrap;gap:2px 10px;padding-left:21px;font-size:12.5px;color:#c3cad6;line-height:1.35;font-variant-numeric:tabular-nums}
+.rank-score b{font-weight:700}
+.rank-score .few{color:var(--a)}
+details.rank>summary:has(.rank-score):after{grid-row:1/span 3}
+.score{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);font-variant-numeric:tabular-nums}
+.score-title{font-size:14px;font-weight:750;margin-bottom:6px}
+.score-hit{font-size:13.5px;line-height:1.4}
+.score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.score-grid>div{background:rgba(255,255,255,.04);border-radius:10px;padding:6px 8px;min-width:0}
+.score-grid .l{font-size:11.5px;color:#adb5c2;line-height:1.25}
+.score-grid b{display:block;font-size:14px;margin-top:1px;white-space:nowrap}
+.score-few{margin-top:6px;font-size:12.5px;color:var(--a)}
+.score-per{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.score-per-h{font-size:13px;font-weight:700;margin-bottom:3px}
+.score-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:2px 0}
+.score-row>span:first-child{color:#c3cad6;min-width:0}
+.score-row>span:last-child{white-space:nowrap;font-weight:650}
+.score-verdict{font-size:13.5px;font-weight:750;margin-top:3px}
+.score-note{font-size:11.5px;color:#9aa3af;margin-top:8px;line-height:1.4}
+.score-sum{background-color:var(--card);background-image:var(--glass);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
+.score-sum h2{font-size:16px;margin:0 0 8px}
+.score-sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.score-sum-grid>div{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:11px;padding:8px 10px;min-width:0}
+.score-sum-grid .l{font-size:12.5px;color:#adb5c2}
+.score-sum-grid b{display:block;font-size:20px;margin-top:1px;font-variant-numeric:tabular-nums}
+.score-sum-grid .s{font-size:12px;color:#c3cad6;display:block;margin-top:2px;line-height:1.3}
+@media(max-width:360px){.rank-score{padding-left:0;font-size:12px}.score-grid{gap:4px}.score-grid b{font-size:13px}.score{padding:9px 10px}}
 </style></head><body><div class="wrap">
 <div class="top"><h1>Aktien-Sim<span class="sim">SPIELGELD</span></h1><div id="upd"></div></div>
 <div id="app"><div class="skel" aria-label="Lade Daten …" aria-busy="true"><div class="sk sk-hero"></div><div class="sk sk-card"></div><div class="sk sk-row"></div></div><div class="sk-tabs"></div></div>
@@ -846,6 +875,58 @@ function setTab(k,scroll){
 }
 function goTab(k){setTab(k,true)}
 
+
+/* 01.01.2027: Bot-Bilanz – wie gut waren die eigenen Signale, schlägt der Bot einfaches Halten? */
+const ppTxt=x=>x==null||isNaN(x)?'–':(x>0?'+':x<0?'−':'')+f2(Math.abs(x),1)+' Pp';
+const ppCls=x=>{if(x==null||isNaN(x))return '';const v=Number(Number(x).toFixed(1));return v>0?'up':v<0?'down':''};
+function scoreBot(s,id){return ((s.scorecard||{}).bots||[]).find(v=>String(v.id)===String(id))||null}
+function holdVerdict(d){
+ if(d==null||isNaN(d))return 'Vergleich mit Halten nicht verfügbar';
+ const v=Number(Number(d).toFixed(1));
+ if(v>0)return 'schlägt Halten um +'+f2(v,1)+' Pp';
+ if(v<0)return 'liegt '+f2(Math.abs(v),1)+' Pp hinter Halten';
+ return 'gleichauf mit Halten';
+}
+function scoreLine(c){
+ if(!c)return '';
+ const st=(c.start||{}).diff_hold_pp, si=(c.since_1203||{}).diff_hold_pp;
+ return '<span class="rank-score"><span>Treffer <b>'+(c.closed?c.wins+' von '+c.closed:'–')+'</b></span>'
+  +'<span>vs Halten: Start <b class="'+ppCls(st)+'">'+ppTxt(st)+'</b> · 03.12. <b class="'+ppCls(si)+'">'+ppTxt(si)+'</b></span>'
+  +(c.enough?'':'<span class="few">noch zu wenige Trades für ein Urteil</span>')+'</span>';
+}
+function scorePeriod(title,p){
+ p=p||{};
+ const row=(l,v)=>'<div class="score-row"><span>'+l+'</span><span class="'+signCls(v)+'">'+pct(v)+'</span></div>';
+ return '<div class="score-per"><div class="score-per-h">'+title+'</div>'
+  +row('Bot',p.bot_pct)+row('Einfach halten (22 Werte gleich gewichtet)',p.hold_pct)+row('S&amp;P 500 (SPY)',p.spy_pct)
+  +'<div class="score-row"><span>Unterschied zu Halten</span><span class="'+ppCls(p.diff_hold_pp)+'">'+ppTxt(p.diff_hold_pp)+'</span></div>'
+  +(p.diff_spy_pp!=null?'<div class="score-row"><span>Unterschied zu S&amp;P 500</span><span class="'+ppCls(p.diff_spy_pp)+'">'+ppTxt(p.diff_spy_pp)+'</span></div>':'')
+  +'<div class="score-verdict '+ppCls(p.diff_hold_pp)+'">'+holdVerdict(p.diff_hold_pp)+'</div></div>';
+}
+function scoreDetail(c){
+ if(!c)return '';
+ const pf=c.profit_factor!=null?f2(c.profit_factor):(c.no_losses?'∞':'–');
+ return '<div class="score"><div class="score-title">📋 Bilanz: Signale &amp; Vergleich mit Halten</div>'
+  +'<div class="score-hit">Trefferquote: <b>'+(c.closed?c.wins+' von '+c.closed+' abgeschlossenen Trades':'noch kein abgeschlossener Trade')+'</b>'+(c.hit_pct!=null?' ('+f2(c.hit_pct,0)+' %)':'')+'</div>'
+  +'<div class="score-grid"><div><div class="l">Ø Gewinn-Trade</div><b class="'+(c.avg_win_usd!=null?'up':'')+'">'+(c.avg_win_usd!=null?signedUsd(c.avg_win_usd):'–')+'</b></div>'
+  +'<div><div class="l">Ø Verlust-Trade</div><b class="'+(c.avg_loss_usd!=null?'down':'')+'">'+(c.avg_loss_usd!=null?signedUsd(c.avg_loss_usd):'–')+'</b></div>'
+  +'<div><div class="l">Profitfaktor</div><b>'+pf+'</b></div></div>'
+  +(c.enough?'':'<div class="score-few">Noch zu wenige Trades für ein Urteil (unter 5 abgeschlossene Trades).</div>')
+  +(c.trades_complete===false?'<div class="score-few">Trade-Historie unvollständig – Durchschnitte nur aus den vorhandenen Trades.</div>':'')
+  +scorePeriod('Seit Start',c.start)
+  +scorePeriod('Seit neuen Regeln (03.12.)',c.since_1203)
+  +'<div class="score-note">Profitfaktor = Summe aller Gewinne ÷ Summe aller Verluste (über 1 = Gewinne größer als Verluste). Gezählt werden abgeschlossene Trades inkl. Kosten; offene Positionen zählen beim Kontostand mit. „Einfach halten“ = alle 22 Werte gleich gewichtet kaufen und liegen lassen, ab demselben Start (Schlusskurs 03.11. für die Start-Bots). Pp = Prozentpunkte. Wenige Trades sagen wenig über die Zukunft.</div></div>';
+}
+function scoreSummary(s){
+ const S=s.scorecard;if(!S||!S.summary)return '';
+ const m=S.summary;
+ const names=(key)=>((S.bots||[]).filter(c=>((key==='start'?c.start:c.since_1203)||{}).diff_hold_pp>0).map(c=>esc(c.name)).join(', '))||'keiner';
+ return '<section class="score-sum" aria-label="Bot-Bilanz gegen Halten"><h2>📋 Bot-Bilanz gegen Einfach halten</h2><div class="score-sum-grid">'
+  +'<div><div class="l">seit Start</div><b>'+m.beat_hold_start+' von '+m.compared_start+'</b><span class="s">Bots schlagen Halten<br>'+names('start')+'</span></div>'
+  +'<div><div class="l">seit 03.12.</div><b>'+m.beat_hold_since+' von '+m.compared_since+'</b><span class="s">Bots schlagen Halten<br>'+names('since')+'</span></div>'
+  +'</div><div class="score-note">Einfach halten = alle 22 Werte gleich gewichtet kaufen und liegen lassen. Die Bilanz je Bot steht im Tab „Bots“.</div></section>';
+}
+
 function arrangeDashboard(app){
  const s=S,T=s.trades||[];
  const get=k=>app.querySelector('details[data-k="'+k+'"]');
@@ -887,7 +968,7 @@ function arrangeDashboard(app){
    d.className='rank'+(b.alive?'':' dead');
    const summary=d.querySelector(':scope > summary');
    summary.innerHTML='<span class="rank-name"><span class="rank-num">'+(i+1)+'</span><span>'+(b.alive?'':'† ')+esc(b.name)+'</span></span><span class="rank-spark">'+sparkSvg(b.equity_history)+'</span><span class="rank-eq">'+usd(b.equity,0)+'</span>'
-     +'<span class="rank-periods"><span><span class="rank-label">seit Start</span> <span class="'+signCls(b.pnl_pct)+'">'+pct(b.pnl_pct)+'</span></span><span><span class="rank-label">seit 03.12.</span> <span class="'+signCls(np)+'">'+pct(np)+'</span></span></span>';
+     +'<span class="rank-periods"><span><span class="rank-label">seit Start</span> <span class="'+signCls(b.pnl_pct)+'">'+pct(b.pnl_pct)+'</span></span><span><span class="rank-label">seit 03.12.</span> <span class="'+signCls(np)+'">'+pct(np)+'</span></span></span>'+scoreLine(scoreBot(s,b.id));
 
    const children=[...inner.children];
    const account=node(sub('a-'+b.id,'Konto &amp; Verlauf',''));
@@ -909,6 +990,7 @@ function arrangeDashboard(app){
    accountIn.appendChild(node('<div class="small" style="margin-top:6px">Hebel aktuell: '+levTag(b)+'</div>'));
    inner.appendChild(account);
    secondary.forEach(c=>inner.appendChild(c));
+   const scHtml=scoreDetail(scoreBot(s,b.id));if(scHtml)inner.prepend(node(scHtml));
    list.appendChild(d);
  });
 
@@ -965,7 +1047,7 @@ function arrangeDashboard(app){
  P.uebersicht.append(node(allocHtml(s)),minis);
  if(mstrip)P.uebersicht.append(node('<div class="sect">Märkte</div>'),mstrip);
 
- P.bots.append(node('<div class="pane-title">Bots</div>'),node('<div class="pane-sub">Rangliste nach Kontostand · antippen für Details</div>'),list);
+ P.bots.append(node('<div class="pane-title">Bots</div>'),node('<div class="pane-sub">Rangliste nach Kontostand · antippen für Bilanz &amp; Details</div>'),list);
  const bc=get('all-curve');
 
  P.charts.classList.add('chartpane');
@@ -976,6 +1058,7 @@ function arrangeDashboard(app){
  P.vergleich.append(node('<div class="pane-title">Vergleich</div>'));
  const sinceFull=node('<section class="hero since-card" aria-label="Seit neuen Regeln">'+sinceCard(s)+'</section>');
  P.vergleich.append(sinceFull);
+ {const ss=scoreSummary(s);if(ss)P.vergleich.append(node(ss))}
  if(shadowSection)P.vergleich.append(shadowSection);
  const bt=get('bt');if(bt)P.vergleich.append(bt);
 
