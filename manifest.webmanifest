@@ -1,0 +1,32 @@
+{
+ "name": "Aktien-Sim",
+ "short_name": "Aktien-Sim",
+ "description": "Spielgeld-Simulation für Aktien, Gold und Silber – nur Lesen, keine echten Trades.",
+ "lang": "de",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#07090f",
+ "theme_color": "#07090f",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
