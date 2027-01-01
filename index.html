@@ -433,7 +433,16 @@ details.ai-shadow>.in,.ai-overview{overflow-wrap:anywhere;min-width:0}
 .ai-overview>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ai-overview>.ai-go{flex:none;color:#9ecbff}
 @media(min-width:760px){.ai-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}.ai-pair>details{margin-bottom:0}.ai-pair{margin-bottom:10px}}
-@media(max-width:360px){.ai-overview{font-size:11px;padding:9px 10px}}</style></head><body><div class="wrap">
+@media(max-width:360px){.ai-overview{font-size:11px;padding:9px 10px}}/* Gleichgewicht 22 (01.01.2027) */
+details.ew-shadow{border-color:rgba(126,231,165,.32);scroll-margin-top:76px}
+details.ew-shadow>.in,.ew-overview{overflow-wrap:anywhere;min-width:0}
+.ew-overview{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:-3px 0 12px;padding:10px 12px;border-radius:14px;background-color:var(--card);background-image:var(--glass);border:1px solid rgba(126,231,165,.26);color:var(--t);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+.ew-overview>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ew-overview>.ai-go{flex:none;color:#7ee7a5}
+.ew-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.ew-grid .ai-pos{min-width:0}
+@media(max-width:360px){.ew-overview{font-size:11px;padding:9px 10px}.ew-grid{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
 <div class="top"><h1>Aktien-Sim<span class="sim">SPIELGELD</span></h1><div id="upd"></div></div>
 <div id="app"><div class="skel" aria-label="Lade Daten …" aria-busy="true"><div class="sk sk-hero"></div><div class="sk sk-card"></div><div class="sk sk-row"></div></div><div class="sk-tabs"></div></div>
 <div class="note">Spielgeld-Simulation · keine echten Trades · keine Anlageberatung · nur Lesen</div>
@@ -1050,6 +1059,52 @@ function aiCard(s){
 }
 let AI_INIT=false;
 
+// 01.01.2027: Schatten-Track Gleichgewicht 22 (monatlich) – eigener Track, NICHT Teil der 90k-Summe
+function ewPresent(s){return !!(s&&s.shadow_ew22&&typeof s.shadow_ew22==='object'&&s.shadow_ew22.start_money)}
+function ewCurve(E){
+ const h=(Array.isArray(E.equity_history)?E.equity_history:[]).filter(e=>Array.isArray(e)&&e.length>=2&&isFinite(e[0])&&isFinite(e[1]));
+ if(h.length<2)return '';
+ const W=320,Ht=76,pad=6,vals=h.map(e=>Number(e[1]));
+ let lo=Math.min(...vals),hi=Math.max(...vals);
+ if(hi-lo<.005){lo-=50;hi+=50}
+ const t0=Number(h[0][0]),t1=Number(h[h.length-1][0]);
+ const pts=h.map((e,i)=>{
+  const x=t1>t0?pad+(Number(e[0])-t0)/(t1-t0)*(W-2*pad):pad+i/(h.length-1)*(W-2*pad);
+  const y=Ht-pad-(Number(e[1])-lo)/(hi-lo)*(Ht-2*pad);
+  return x.toFixed(1)+','+y.toFixed(1);
+ });
+ const col=vals[vals.length-1]<aiNum(E.start_money,10000)?'var(--r)':'#7ee7a5';
+ const last=pts[pts.length-1].split(',');
+ return '<svg class="ai-curve" viewBox="0 0 '+W+' '+Ht+'" role="img" aria-label="Verlauf Gleichgewicht 22"><line x1="0" x2="'+W+'" y1="'+Ht/2+'" y2="'+Ht/2+'" stroke="rgba(255,255,255,.08)"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="3" fill="'+col+'"/></svg>'
+  +'<div class="ai-row small ai-chartlabels"><span>'+tm(h[0][0])+'</span><span>'+tm(h[h.length-1][0])+'</span></div>';
+}
+function ewCard(s){
+ const E=s.shadow_ew22,start=aiNum(E.start_money,10000),eq=aiNum(E.equity,start);
+ const pnl=E.pnl_usd!=null?aiNum(E.pnl_usd):eq-start;
+ const pp=E.pnl_pct!=null?aiNum(E.pnl_pct):(start?(eq/start-1)*100:0);
+ const pos=(Array.isArray(E.positions)?E.positions:[]).filter(p=>Array.isArray(p)&&p.length>=2);
+ const n=aiNum(E.n_symbols,22)||22;
+ const positions=pos.length?'<div class="ew-grid">'+pos.map(p=>'<div class="ai-row ai-pos"><span><b>'+esc(p[0])+'</b></span><span>'+usd(p[1],0)+' · '+(eq?f2(Number(p[1])/eq*100,1)+' %':'–')+'</span></div>').join('')+'</div>'
+  +'<div class="ai-row ai-pos"><span>Bargeld</span><span>'+usd(E.cash)+'</span></div>':'<div class="small">Noch keine Positionen – '+usd(E.cash,0)+' Bargeld</div>';
+ const lr=E.last_rebalance;
+ let h='<div class="ai-hint">Nur Spielgeld, außerhalb der 90k-Summe</div>'
+ +'<div class="ai-row ai-top"><div><span class="ai-equity">'+usd(eq)+'</span><div class="small">Start '+usd(start,0)+'</div></div><div class="ai-pnl '+signCls(pnl)+'"><b>'+signedUsd(pnl)+'</b><div>'+pct(pp,2)+'</div></div></div>'
+ +'<div class="small ai-block">Status: <b class="ai-strong">'+esc(E.status||'–')+'</b></div>'
+ +ewCurve(E)
+ +'<div class="ai-label">Positionen ('+pos.length+' von '+n+')</div>'+positions;
+ const def=(Array.isArray(E.deferred)?E.deferred:[]);
+ if(def.length)h+='<div class="small">Zurückgestellt (Markt zu): '+def.map(esc).join(', ')+'</div>';
+ const tr=(Array.isArray(E.recent_trades)?E.recent_trades:[]).filter(Boolean);
+ if(tr.length)h+='<div class="ai-label">Letzte Trades</div>'+tr.map(t=>'<div class="ai-row ai-pos"><span>'+aiDate(t.day,true)+' · '+(t.side==='KAUF'?'Kauf':'Verkauf')+' <b>'+esc(t.sym)+'</b></span><span>'+usd(t.usd)+'</span></div>').join('');
+ h+='<div class="ai-foot">'
+ +'<div class="small">Nächstes Monatssignal: '+aiDate(E.next_signal_date)+(lr&&lr.finished_day?' · letztes Rebalancing '+aiDate(lr.finished_day):'')+'</div>'
+ +'<div class="small">Regeln: alle '+n+' Werte je 1/'+n+', einmal im Monat ausgleichen (Signal letzter Handelstag, Ausführung am ersten Handelstag danach nach US-Open). Abweichungen unter 50 $ werden nicht gehandelt. Kein Filter, keine Stops, kein Hebel. XETRA-Werte nur bei offener XETRA.</div>'
+ +'<div class="small">Backtest: 2020–23 +138,4 % (Rückgang −30,9 %) · 2024–26 +91,4 % (Rückgang −15,8 %), nach Kosten.</div>'
+ +'<div class="small">Stand: '+(E.updated_at?tm(E.updated_at)+' MEZ':'–')+'</div></div>';
+ return h;
+}
+let EW_INIT=false;
+
 function arrangeDashboard(app){
  const s=S,T=s.trades||[];
  const get=k=>app.querySelector('details[data-k="'+k+'"]');
@@ -1173,6 +1228,12 @@ function arrangeDashboard(app){
   const line=node('<button type="button" class="ai-overview" data-goto="vergleich" data-ai-jump="1"><span>🤖 KI: <b>'+usd(v.eq,0)+'</b> <span class="'+signCls(v.pnl)+'">'+pct(v.pp)+'</span> · '+esc(String(A.status||'–').replace('Wartet auf ersten Handelstag (04.01.)','Start 04.01.'))+'</span><span class="ai-go">›</span></button>');
   P.uebersicht.append(line);
  }
+ if(ewPresent(s)){
+  try{
+   const E=s.shadow_ew22,eq=aiNum(E.equity,aiNum(E.start_money,10000));
+   P.uebersicht.append(node('<button type="button" class="ew-overview" data-goto="vergleich" data-ew-jump="1"><span>⚖️ Gleichgewicht 22: <b>'+usd(eq,0)+'</b> <span class="'+signCls(E.pnl_pct)+'">'+pct(E.pnl_pct)+'</span> · '+esc(String(E.status||'–').replace('Wartet auf ersten Handelstag (04.01.)','Start 04.01.'))+'</span><span class="ai-go">›</span></button>'));
+  }catch(e){}
+ }
  if(mstrip)P.uebersicht.append(node('<div class="sect">Märkte</div>'),mstrip);
 
  P.bots.append(node('<div class="pane-title">Bots</div>'),node('<div class="pane-sub">Rangliste nach Kontostand · antippen für Bilanz &amp; Details</div>'),list);
@@ -1199,6 +1260,15 @@ function arrangeDashboard(app){
  if(shadowSection&&aiSection){const pair=node('<div class="ai-pair"></div>');pair.append(shadowSection,aiSection);P.vergleich.append(pair)}
  else if(shadowSection)P.vergleich.append(shadowSection);
  else if(aiSection)P.vergleich.append(aiSection);
+ if(ewPresent(s)){
+  try{
+   const E=s.shadow_ew22,eq=aiNum(E.equity,aiNum(E.start_money,10000));
+   const ewSection=node(sec('shadow-ew22','⚖️ Gleichgewicht 22 (monatlich)',usd(eq,0)+' · <span class="'+signCls(E.pnl_pct)+'">'+pct(E.pnl_pct)+'</span> · separater Vergleich',ewCard(s)));
+   ewSection.classList.add('ew-shadow');ewSection.id='ew-shadow-card';
+   if(!EW_INIT){ewSection.open=true;OPEN.add('shadow-ew22');EW_INIT=true}
+   P.vergleich.append(ewSection);
+  }catch(e){}
+ }
  const bt=get('bt');if(bt)P.vergleich.append(bt);
 
  P.mehr.append(node('<div class="pane-title">Mehr</div>'));
@@ -1216,6 +1286,7 @@ function arrangeDashboard(app){
  app.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{
   goTab(b.dataset.goto);
   if(b.dataset.aiJump){const c=document.getElementById('ai-shadow-card');if(c){c.open=true;OPEN.add('shadow-ai');c.scrollIntoView({behavior:'smooth',block:'start'})}}
+  if(b.dataset.ewJump){const c=document.getElementById('ew-shadow-card');if(c){c.open=true;OPEN.add('shadow-ew22');c.scrollIntoView({behavior:'smooth',block:'start'})}}
  }));
  app.querySelectorAll('[data-alloc]').forEach(b=>b.addEventListener('click',()=>{
    ALLOC_MODE=b.dataset.alloc;try{localStorage.setItem('stocksim_alloc',ALLOC_MODE)}catch(e){}
