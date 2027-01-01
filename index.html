@@ -404,7 +404,36 @@ details.rank>summary:has(.rank-score):after{grid-row:1/span 3}
 .score-sum-grid b{display:block;font-size:20px;margin-top:1px;font-variant-numeric:tabular-nums}
 .score-sum-grid .s{font-size:12px;color:#c3cad6;display:block;margin-top:2px;line-height:1.3}
 @media(max-width:360px){.rank-score{padding-left:0;font-size:12px}.score-grid{gap:4px}.score-grid b{font-size:13px}.score{padding:9px 10px}}
-</style></head><body><div class="wrap">
+
+/* KI-Schatten-Bot */
+details.ai-shadow{border-color:rgba(98,214,232,.35);scroll-margin-top:76px}
+details.ai-shadow>.in,.ai-overview{overflow-wrap:anywhere;min-width:0}
+.ai-hint{display:inline-block;font-size:11.5px;color:#f5d77a;background:rgba(245,197,66,.09);border-radius:8px;padding:3px 8px;margin:0 0 10px}
+.ai-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ai-top{align-items:flex-end;margin-bottom:8px}
+.ai-equity{font-size:24px;font-weight:750;font-variant-numeric:tabular-nums}
+.ai-pnl{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+.ai-strong{color:var(--t);font-weight:600}
+.ai-block{margin-bottom:8px}
+.ai-curve{display:block;width:100%;height:76px}
+.ai-chartlabels{font-size:11px;margin:-2px 0 4px}
+.ai-label{font-size:13px;font-weight:650;margin:12px 0 6px;color:var(--t)}
+.ai-pos{font-size:13px;color:var(--t2);padding:4px 0;border-bottom:1px solid var(--line)}
+.ai-decision{background:rgba(255,255,255,.04);border-radius:12px;padding:10px 11px;margin-bottom:6px}
+.ai-reason{font-size:13.5px;line-height:1.45;margin:4px 0 0;color:var(--t)}
+.ai-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.ai-chip{font-size:11.5px;border:1px solid var(--line);border-radius:8px;padding:2px 6px;color:var(--t2)}
+.ai-chip b{color:var(--t)}
+.ai-prev{font-size:13px;color:var(--t2);margin:6px 0}
+.ai-prev>summary{cursor:pointer;padding:6px 0}
+.ai-foot{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;display:flex;flex-direction:column;gap:5px}
+.ai-meter{height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin-bottom:4px}
+.ai-meter i{display:block;height:100%;background:#62d6e8;border-radius:4px}
+.ai-overview{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:-3px 0 12px;padding:10px 12px;border-radius:14px;background-color:var(--card);background-image:var(--glass);border:1px solid rgba(98,214,232,.28);color:var(--t);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+.ai-overview>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-overview>.ai-go{flex:none;color:#9ecbff}
+@media(min-width:760px){.ai-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}.ai-pair>details{margin-bottom:0}.ai-pair{margin-bottom:10px}}
+@media(max-width:360px){.ai-overview{font-size:11px;padding:9px 10px}}</style></head><body><div class="wrap">
 <div class="top"><h1>Aktien-Sim<span class="sim">SPIELGELD</span></h1><div id="upd"></div></div>
 <div id="app"><div class="skel" aria-label="Lade Daten …" aria-busy="true"><div class="sk sk-hero"></div><div class="sk sk-card"></div><div class="sk sk-row"></div></div><div class="sk-tabs"></div></div>
 <div class="note">Spielgeld-Simulation · keine echten Trades · keine Anlageberatung · nur Lesen</div>
@@ -927,6 +956,100 @@ function scoreSummary(s){
   +'</div><div class="score-note">Einfach halten = alle 22 Werte gleich gewichtet kaufen und liegen lassen. Die Bilanz je Bot steht im Tab „Bots“.</div></section>';
 }
 
+// 01.01.2027: KI-Schatten-Bot und genaue Anzeige des noch offenen ersten DM6-Signals
+function aiDate(x,short){const p=String(x||'').slice(0,10).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+(short?'':p[0]):'–'}
+function aiNum(x,d=0){return x!=null&&isFinite(Number(x))?Number(x):d}
+function dm6DisplayStatus(H){
+ if(!H)return '–';
+ const first=H.first_signal_date||'2026-12-31';
+ const executed=(Array.isArray(H.executed_signals)&&H.executed_signals.length>0)||!!H.last_rebalance||Number(H.trades_count||0)>0||Object.keys(H.positions||{}).length>0;
+ const w=H.preview_weights||{};
+ const ws=Object.keys(w).filter(k=>Number(w[k])>0);
+ if(executed||!H.preview_asof||H.preview_asof<first||!ws.length)return H.status||'–';
+ const sig=H.pending_signal||first;
+ const alloc=ws.sort((a,b)=>Number(w[b])-Number(w[a])).map(k=>f2(Number(w[k])*100,Math.abs(Number(w[k])*100-Math.round(Number(w[k])*100))<.05?0:1)+' % '+k).join(', ');
+ const regime=H.spy_above_sma200===false?' (SPY unter SMA200)':H.spy_above_sma200===true?' (SPY über SMA200)':'';
+ let day=new Date(sig+'T12:00:00Z');
+ let when='am nächsten US-Handelstag';
+ if(!isNaN(day)){
+  const hol=new Set(['2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24']);
+  do{day.setUTCDate(day.getUTCDate()+1)}while(day.getUTCDay()===0||day.getUTCDay()===6||hol.has(day.toISOString().slice(0,10)));
+  when=(sig===first?'am ersten Handelstag (':'am nächsten Handelstag (')+aiDate(day.toISOString().slice(0,10),true)+')';
+ }
+ // Spätere Vorschauen können von einem noch offenen älteren Monatssignal abweichen.
+ if(H.preview_asof>sig&&H.preview_asof.slice(0,10)>sig&&H.pending_signal){
+  return 'Signal '+aiDate(sig,true)+' liegt vor – Ausführung '+when;
+ }
+ return 'Signal '+aiDate(sig,true)+': '+alloc+regime+', Ausführung '+when;
+}
+function aiPresent(s){return !!(s&&s.shadow_ai&&typeof s.shadow_ai==='object'&&s.shadow_ai.start_money)}
+function aiValues(A){
+ const start=aiNum(A.start_money,10000),eq=aiNum(A.equity,start);
+ const pnl=A.pnl!=null?aiNum(A.pnl):eq-start;
+ const pp=A.pnl_pct!=null?aiNum(A.pnl_pct):(start?(eq/start-1)*100:0);
+ return {start,eq,pnl,pp};
+}
+function aiCurve(A){
+ const h=(Array.isArray(A.equity_history)?A.equity_history:[]).filter(e=>Array.isArray(e)&&e.length>=2&&isFinite(e[0])&&isFinite(e[1]));
+ if(!h.length)return '<div class="small">Noch kein Verlauf.</div>';
+ const W=320,Ht=76,pad=6,vals=h.map(e=>Number(e[1]));
+ let lo=Math.min(...vals),hi=Math.max(...vals);
+ const flat=hi-lo<.005;
+ if(flat){lo-=50;hi+=50}
+ const t0=Number(h[0][0]),t1=Number(h[h.length-1][0]);
+ const pts=h.map((e,i)=>{
+  const x=h.length===1?W/2:t1>t0?pad+(Number(e[0])-t0)/(t1-t0)*(W-2*pad):pad+i/(h.length-1)*(W-2*pad);
+  const y=Ht-pad-(Number(e[1])-lo)/(hi-lo)*(Ht-2*pad);
+  return [x.toFixed(1),y.toFixed(1)];
+ });
+ const col=vals[vals.length-1]<aiNum(A.start_money,10000)?'var(--r)':'#62d6e8';
+ let line=h.length===1?'': '<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+ const last=pts[pts.length-1];
+ return '<svg class="ai-curve" viewBox="0 0 '+W+' '+Ht+'" role="img" aria-label="Verlauf des KI-Depots"><line x1="0" x2="'+W+'" y1="'+Ht/2+'" y2="'+Ht/2+'" stroke="rgba(255,255,255,.08)"/>'+line+'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3" fill="'+col+'"/></svg>'
+  +'<div class="ai-row small ai-chartlabels"><span>'+tm(h[0][0])+'</span><span>'+ (h.length>1?tm(h[h.length-1][0]):'') +'</span></div>';
+}
+function aiWeights(d){
+ const w=d&&d.target_weights;
+ if(!w||typeof w!=='object')return '';
+ const parts=Object.keys(w).filter(k=>Number(w[k])>0).sort((a,b)=>Number(w[b])-Number(w[a])).map(k=>'<span class="ai-chip">'+esc(k)+' <b>'+f2(Number(w[k])*100,Number(w[k])*100%1<.05?0:1)+' %</b></span>');
+ if(d.cash_weight!=null&&Number(d.cash_weight)>0)parts.push('<span class="ai-chip">Bargeld <b>'+f2(Number(d.cash_weight)*100,Number(d.cash_weight)*100%1<.05?0:1)+' %</b></span>');
+ return '<div class="ai-chips">'+parts.join('')+'</div>';
+}
+function aiDecision(d){
+ return '<div class="ai-decision"><div class="small"><b>'+aiDate(d.date)+'</b> · '+(d.ok?'Entscheidung':'Kein Handel')+'</div><div class="ai-reason">'+esc(d.summary_de||'–')+'</div>'+aiWeights(d)+'</div>';
+}
+function aiMoney(x){return '$'+f2(aiNum(x),3)}
+function aiCard(s){
+ const A=s.shadow_ai,v=aiValues(A);
+ const pos=A.positions||{},pk=Object.keys(pos);
+ const positions=pk.length?pk.map(k=>{
+  const p=pos[k]||{},val=p.value_usd;
+  return '<div class="ai-row ai-pos"><span><b>'+esc(k)+'</b></span><span>'+usd(val)+' · '+(val!=null&&v.eq?f2(Number(val)/v.eq*100,1)+' %':'–')+'</span></div>';
+ }).join('')+ '<div class="ai-row ai-pos"><span>Bargeld</span><span>'+usd(A.cash)+'</span></div>':'<div class="small">Keine Positionen – '+usd(A.cash)+' Bargeld</div>';
+ const ds=(Array.isArray(A.decisions)?A.decisions:[]).filter(Boolean);
+ const last=ds[ds.length-1];
+ const previous=ds.slice(0,-1).reverse();
+ const c=A.api_cost_month||{};
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit'}).formatToParts(new Date());
+ const month=parts.find(p=>p.type==='year').value+'-'+parts.find(p=>p.type==='month').value;
+ const cost=c.month&&c.month!==month?0:aiNum(c.usd);
+ const cap=aiNum(c.cap_usd,5)||5;
+ const ratio=Math.max(0,Math.min(100,cost/cap*100));
+ let h='<div class="ai-hint">Nur Spielgeld, außerhalb der 90k-Summe</div>'
+ +'<div class="ai-row ai-top"><div><span class="ai-equity">'+usd(v.eq)+'</span><div class="small">Start '+usd(v.start,0)+'</div></div><div class="ai-pnl '+signCls(v.pnl)+'"><b>'+signedUsd(v.pnl)+'</b><div>'+pct(v.pp,2)+'</div></div></div>'
+ +'<div class="small ai-block">Status: <b class="ai-strong">'+esc(A.status||'–')+'</b></div>'
+ +aiCurve(A)
+ +'<div class="ai-label">Positionen ('+pk.length+')</div>'+positions
+ +'<div class="ai-label">Letzte KI-Entscheidung</div>'+(last?aiDecision(last):'<div class="small">Noch keine Entscheidung.</div>');
+ if(previous.length)h+='<details class="ai-prev"><summary>Frühere Entscheidungen ('+previous.length+')</summary>'+previous.map(aiDecision).join('')+'</details>';
+ h+='<div class="ai-foot"><div class="ai-row small"><span>API-Kosten diesen Monat</span><b class="ai-strong">'+aiMoney(cost)+' / $'+f2(cap,2)+'</b></div><div class="ai-meter"><i style="width:'+ratio.toFixed(2)+'%"></i></div>'
+ +'<div class="ai-row small"><span>Modell</span><span class="ai-strong">'+esc(A.model||'–')+'</span></div>'
+ +'<div class="small">Letzter Lauf: '+(A.last_run?tm(A.last_run)+' MEZ':'–')+'</div>';
+ if(A.last_error)h+='<div class="small">Letzter Fehler: '+esc(A.last_error)+'</div>';
+ return h+'</div>';
+}
+let AI_INIT=false;
+
 function arrangeDashboard(app){
  const s=S,T=s.trades||[];
  const get=k=>app.querySelector('details[data-k="'+k+'"]');
@@ -1031,7 +1154,7 @@ function arrangeDashboard(app){
  }else sinceMini='<button type="button" class="mini" data-goto="vergleich"><span class="t">📅 Seit neuen Regeln (03.12.)</span><span class="s">Vergleichsdaten noch nicht verfügbar.</span></button>';
  let dmMini;
  if(H&&H.start_money){
-  dmMini='<button type="button" class="mini" data-goto="vergleich"><span class="t">🧪 Dual Momentum Top 6</span><b class="big">'+usd(H.equity,0)+'</b><span class="s"><span class="'+signCls(H.pnl_pct)+'">'+pct(H.pnl_pct)+'</span> · eigener Vergleich<br>'+esc(H.status||'')+'</span><span class="go">Details ›</span></button>';
+  dmMini='<button type="button" class="mini" data-goto="vergleich"><span class="t">🧪 Dual Momentum Top 6</span><b class="big">'+usd(H.equity,0)+'</b><span class="s"><span class="'+signCls(H.pnl_pct)+'">'+pct(H.pnl_pct)+'</span> · eigener Vergleich<br>'+esc(dm6DisplayStatus(H))+'</span><span class="go">Details ›</span></button>';
  }else dmMini='<button type="button" class="mini" data-goto="vergleich"><span class="t">🧪 Dual Momentum Top 6</span><span class="s">Noch keine Daten.</span></button>';
  const minis=node('<div class="minis">'+sinceMini+dmMini+'</div>');
  let mstrip=null;
@@ -1045,6 +1168,11 @@ function arrangeDashboard(app){
  P.uebersicht.append(hero);
  if(alerts.children.length)P.uebersicht.append(alerts);
  P.uebersicht.append(node(allocHtml(s)),minis);
+ if(aiPresent(s)){
+  const A=s.shadow_ai,v=aiValues(A);
+  const line=node('<button type="button" class="ai-overview" data-goto="vergleich" data-ai-jump="1"><span>🤖 KI: <b>'+usd(v.eq,0)+'</b> <span class="'+signCls(v.pnl)+'">'+pct(v.pp)+'</span> · '+esc(String(A.status||'–').replace('Wartet auf ersten Handelstag (04.01.)','Start 04.01.'))+'</span><span class="ai-go">›</span></button>');
+  P.uebersicht.append(line);
+ }
  if(mstrip)P.uebersicht.append(node('<div class="sect">Märkte</div>'),mstrip);
 
  P.bots.append(node('<div class="pane-title">Bots</div>'),node('<div class="pane-sub">Rangliste nach Kontostand · antippen für Bilanz &amp; Details</div>'),list);
@@ -1059,7 +1187,18 @@ function arrangeDashboard(app){
  const sinceFull=node('<section class="hero since-card" aria-label="Seit neuen Regeln">'+sinceCard(s)+'</section>');
  P.vergleich.append(sinceFull);
  {const ss=scoreSummary(s);if(ss)P.vergleich.append(node(ss))}
- if(shadowSection)P.vergleich.append(shadowSection);
+ let aiSection=null;
+ if(aiPresent(s)){
+  try{
+   const A=s.shadow_ai,v=aiValues(A);
+   aiSection=node(sec('shadow-ai','🤖 KI-Schatten-Bot (xAI)',usd(v.eq,0)+' · <span class="'+signCls(v.pp)+'">'+pct(v.pp)+'</span> · separater Vergleich',aiCard(s)));
+   aiSection.classList.add('ai-shadow');aiSection.id='ai-shadow-card';
+   if(!AI_INIT){aiSection.open=true;OPEN.add('shadow-ai');AI_INIT=true}
+  }catch(e){aiSection=null}
+ }
+ if(shadowSection&&aiSection){const pair=node('<div class="ai-pair"></div>');pair.append(shadowSection,aiSection);P.vergleich.append(pair)}
+ else if(shadowSection)P.vergleich.append(shadowSection);
+ else if(aiSection)P.vergleich.append(aiSection);
  const bt=get('bt');if(bt)P.vergleich.append(bt);
 
  P.mehr.append(node('<div class="pane-title">Mehr</div>'));
@@ -1074,7 +1213,10 @@ function arrangeDashboard(app){
  ensureTabbar();
  setTab(TAB,false);
  bindHero(hero);
- app.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>goTab(b.dataset.goto)));
+ app.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{
+  goTab(b.dataset.goto);
+  if(b.dataset.aiJump){const c=document.getElementById('ai-shadow-card');if(c){c.open=true;OPEN.add('shadow-ai');c.scrollIntoView({behavior:'smooth',block:'start'})}}
+ }));
  app.querySelectorAll('[data-alloc]').forEach(b=>b.addEventListener('click',()=>{
    ALLOC_MODE=b.dataset.alloc;try{localStorage.setItem('stocksim_alloc',ALLOC_MODE)}catch(e){}
    const old=app.querySelector('.alloc');if(old){const nn=node(allocHtml(s));old.replaceWith(nn);
@@ -1121,7 +1263,7 @@ function render(){const s=S;const R=s.rules||{};const DEATH=R.death||5000;const 
    +'<div><b style="color:#bc8cff">🧪 Schatten-Vergleich: Dual Momentum Top 6</b></div>'
    +'<div class="small">Eigener Vergleichs-Track mit '+usd(H.start_money,0)+' Spielgeld · zählt <b>nicht</b> zur Gesamtsumme oben</div>'
    +'<div style="display:flex;justify-content:space-between;align-items:end;margin-top:8px"><span style="font-size:24px;font-weight:750;font-variant-numeric:tabular-nums">'+usd(H.equity)+'</span><span class="'+cls(H.pnl_pct)+'" style="font-weight:700">'+pct(H.pnl_pct,2)+'</span></div>'
-   +'<div class="small" style="margin-top:4px">Status: <b>'+esc(H.status||'–')+'</b></div>'
+   +'<div class="small" style="margin-top:4px">Status: <b>'+esc(dm6DisplayStatus(H))+'</b></div>'
    +'<div class="small">Positionen: '+(pk.length?pk.map(k=>nm(k)+' '+usd(pv[k],0)).join(' · '):'keine – '+usd(H.cash,0)+' Bargeld')+'</div>'
    +'<div class="small">'+spy+(H.preview_asof?' (Schluss '+d(H.preview_asof)+')':'')+'</div>'
    +'<div class="small">Top-6-Vorschau: '+top+'</div>'
