@@ -102,8 +102,115 @@ svg{width:100%;height:auto;display:block}
 .c-chk.on200{border-color:#bc8cff;color:#e0c8ff;background:rgba(188,140,255,.14)}
 .sym-go{appearance:none;background:transparent;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:rgba(158,203,255,.45);text-underline-offset:2px;-webkit-tap-highlight-color:transparent}
 .sym-chip{appearance:none;background:var(--card2);border:1px solid var(--line);color:#dbeeff;border-radius:7px;padding:1px 6px;font:600 12px/1.3 inherit;cursor:pointer;margin:1px 2px 1px 0;-webkit-tap-highlight-color:transparent}
+
+/* 01.01.2027: übersichtliche iPhone-Ansicht */
+html,body{max-width:100%;overflow-x:clip}
+body{font-size:16px}
+.wrap{padding-left:12px;padding-right:12px;min-width:0}
+.top{margin:0 -12px 12px;padding:max(10px,env(safe-area-inset-top)) 12px 10px}
+.top h1{font-size:19px}
+.sim{font-size:10px}
+.small{font-size:13px;color:#adb5c2}
+.hero{background:linear-gradient(145deg,#192231,#141820 70%);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 18px}
+.hero-label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:#b3bcc9;font-size:13px;font-weight:600}
+.hero-value{font-size:38px;line-height:1.15;font-weight:780;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.hero-change{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.hero-change>div>b{font-size:21px;font-weight:750}
+.hero-delta{font-size:17px;font-weight:650}
+.hero-meta{margin-top:10px;font-size:12.5px;color:#adb5c2;font-variant-numeric:tabular-nums}
+.since{margin-top:13px;padding-top:13px;border-top:1px solid var(--line)}
+.since-head{display:flex;justify-content:space-between;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.since h2{font-size:15px;line-height:1.3;margin:0;font-weight:700}
+.since-main{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums;margin-left:auto}
+.since-main b{font-size:23px;line-height:1.2;letter-spacing:-.02em}
+.since-main span{font-size:16px;font-weight:650}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.compare>div{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:11px;padding:8px 10px;min-width:0}
+.compare .l{font-size:12.5px;color:#adb5c2}
+.compare b{display:block;font-size:18px;font-variant-numeric:tabular-nums;margin-top:1px}
+.since details.sub{margin-top:3px;border-top:0}
+.since details.sub>summary{min-height:32px;padding:8px 0 2px;font-size:13px}
+.statusline{display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding-top:10px;margin-top:6px;font-size:12.5px;color:#b3bcc9;white-space:nowrap}
+.statusline .status-text{overflow:hidden;text-overflow:ellipsis}
+.statusline .ampel{width:8px;height:8px;box-shadow:none}
+.hero+.alerts{margin:-8px 0 16px}
+.sect{font-size:13px;letter-spacing:.02em;margin:20px 4px 8px;color:#b3bcc9}
+.botlist{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:8px}
+.rank-head,details.rank>summary{display:grid;grid-template-columns:minmax(0,1fr) 66px 62px 62px 9px;align-items:center;column-gap:5px}
+.rank-head{padding:10px 10px 8px;color:#adb5c2;font-size:11.5px;border-bottom:1px solid var(--line);text-align:right;line-height:1.25}
+.rank-head>span:first-child{text-align:left}
+details.rank{border-bottom:1px solid var(--line);scroll-margin-top:60px}
+details.rank:last-child{border-bottom:0}
+details.rank>summary{list-style:none;cursor:pointer;min-height:54px;padding:10px;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+details.rank>summary::-webkit-details-marker{display:none}
+details.rank>summary:after{content:'▸';color:var(--t2);font-size:12px}
+details.rank[open]>summary:after{content:'▾'}
+details.rank>summary:active,details.rank[open]>summary{background:var(--card2)}
+.rank-name{display:flex;align-items:center;gap:6px;min-width:0;font-size:13.5px;font-weight:650;line-height:1.2;overflow-wrap:break-word}
+.rank-name>span:last-child{min-width:0;overflow-wrap:break-word}
+.rank-num{width:13px;flex:none;color:#9aa3af;font-size:12px;font-weight:500}
+.rank-eq,.rank-pct{text-align:right;white-space:nowrap;font-size:13px}
+.rank-eq{font-size:14px;font-weight:700}
+.rank-pct{font-weight:650}
+details.rank>.in{padding:12px 12px 14px;border-top:1px solid var(--line)}
+details.rank.dead>summary{opacity:.6}
+.detail-title{font-size:13px;font-weight:700;margin:14px 0 2px;color:var(--t)}
+.detail-title:first-child{margin-top:0}
+details.sec{margin-bottom:8px;border-radius:14px}
+details.sec>summary{padding:12px 14px;min-height:50px;font-size:15px}
+details.sec>summary .nm{white-space:normal;font-size:15px}
+details.sec>summary .small{white-space:normal}
+details.sec>.in{padding:0 14px 14px}
+details.sec .candle-card{padding:0;border:0;margin:0;background:transparent}
+details.dm6{border-color:#66527f}
+details.sec.nested{border-radius:0;border:0;border-top:1px solid var(--line);margin:0;background:transparent}
+details.sec.nested>summary{padding:12px 0;min-height:44px;font-size:14px}
+details.sec.nested>.in{padding:0 0 12px}
+details[data-k="shadow"]>.in>.shadow-card{background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+details[data-k="shadow"]>.in>.shadow-card>div:first-child{display:none}
+details[data-k="shadow"]>summary .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-pills{flex-wrap:wrap;overflow-x:visible}
+.c-sel{min-width:0;max-width:100%;font-size:16px}
+.c-tfs{max-width:100%}
+.mk .h,.mk .s{white-space:normal}
+.mk b{white-space:normal}
+table{max-width:100%;font-size:13px}
+th,td{overflow-wrap:anywhere}
+td.r,th.r{overflow-wrap:normal}
+.scroll{overflow-x:hidden}
+svg,canvas,img{max-width:100%}
+#app,.wrap,.hero,.in{min-width:0;overflow-wrap:break-word}
+.kpi{padding:8px}
+.kpi .l{font-size:12px}
+.up{color:var(--g)}.down{color:var(--r)}
+summary:focus-visible,button:focus-visible{outline:2px solid #9ecbff;outline-offset:2px}
+@media(max-width:360px){
+ .wrap{padding-left:8px;padding-right:8px}
+ .hero{padding:12px}
+ .hero-value{font-size:32px}
+ .rank-head,details.rank>summary{grid-template-columns:minmax(0,1fr) 60px 57px 57px 8px;column-gap:3px;padding-left:6px;padding-right:6px}
+ .rank-name{font-size:12.5px;gap:4px}
+ .rank-eq,.rank-pct{font-size:12px}
+ .statusline{font-size:11.5px}
+}
+
+/* Breitere, gut lesbare Bot-Namen auf dem iPhone */
+.rank-head{display:none}
+.rank-head,details.rank>summary{display:grid;grid-template-columns:minmax(0,1fr) auto 9px;column-gap:8px;row-gap:3px}
+.rank-name{grid-column:1;grid-row:1;font-size:15px;gap:8px}
+.rank-eq{grid-column:2;grid-row:1;font-size:16px}
+.rank-periods{grid-column:1/span 2;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-left:21px;font-size:13.5px;font-weight:650}
+.rank-label{font-size:12.5px;color:#adb5c2;font-weight:400;margin-right:3px}
+details.rank>summary:after{grid-column:3;grid-row:1/span 2}
+details.rank>summary{padding-top:11px;padding-bottom:11px}
+.since-head{display:block}
+.since-main{margin:5px 0 0;justify-content:flex-start;gap:12px}
+.compare .l{white-space:normal}
+
+.botlist > .rank-head{display:none!important}
+.rank-name{font-size:14.5px}
 </style></head><body><div class="wrap">
-<div class="top"><h1>Aktien-Sim<span class="sim">SPIELGELD</span></h1><div id="upd">Lade …</div></div>
+<div class="top"><h1>Aktien-Sim<span class="sim">SPIELGELD</span></h1><div id="upd"></div></div>
 <div id="app"><div class="overview" style="padding:18px">Lade Daten …</div></div>
 <div class="note">Spielgeld-Simulation · keine echten Trades · keine Anlageberatung · nur Lesen</div>
 </div>
@@ -316,8 +423,9 @@ function refreshCandleCard(){
 function jumpToChart(sym){
  if(!S||!S.candles||!S.candles.d||!S.candles.d[sym])return;
  CHART_SYM=sym;CHART_HOVER=null;
+ const parent=document.querySelector('details[data-k=candles]');if(parent){parent.open=true;OPEN.add('candles')}
  refreshCandleCard();
- const el=document.getElementById('candle-card');
+ const el=parent||document.getElementById('candle-card');
  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
 }
 window.addEventListener('resize',()=>{if(S&&S.candles)drawCandleChart()});
@@ -342,6 +450,132 @@ function tradeRows(T,showBot){if(!T.length)return '<div class="small" style="pad
   o+=`<tr><td style="white-space:nowrap"><span class="small">${tm(t.ts)}</span></td><td>${showBot?`<b>${esc(t.bot_name)}</b> · `:''}<span class="tag ${t.margin_call?'x':(t.side==='KAUF'?'l':t.side==='SHORT'?'s':'n')}">${t.margin_call?'Margin-Call':side}</span> ${esc(t.name)}${(t.lev||1)>1?` <span class="lev ${(t.lev||1)>1.5?'hi':''}">${f2(t.lev,1)}x</span>`:''}<br><span class="small">${esc(t.why)}</span></td>
   <td class="r">${closing?`<b class="${cls(t.pnl_usd)}">${pct(t.pnl_pct,1)}</b><br><span class="small ${cls(t.pnl_usd)}">${usd(t.pnl_usd)}</span>`:`<span class="small">${usd(t.usd,0)}</span>`}</td></tr>`}
  return o+'</table>'}
+
+/* 01.01.2027: übersichtliche iPhone-Ansicht.
+   Vorhandene Inhalte bleiben erhalten; nur die Darstellung wird neu angeordnet. */
+const signedUsd=(x,d=2)=>x==null||isNaN(x)?'–':(x>0?'+':x<0?'−':'')+'$'+f2(Math.abs(x),d);
+const signCls=x=>{if(x==null||isNaN(x))return '';const v=Number(Number(x).toFixed(2));return v>0?'up':v<0?'down':''};
+const shortDate=d=>d?String(d).slice(0,10).split('-').reverse().slice(0,2).join('.')+'.':'–';
+function berlinTime(t){const d=new Date(t);const zone=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',timeZoneName:'short'}).formatToParts(d).find(p=>p.type==='timeZoneName');return d.toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'})+' '+(zone?zone.value:'MEZ')}
+function node(html){const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild}
+function sinceCard(s){
+ const N=s.since_1203;
+ if(!N)return '<div class="since" id="since-1203"><h2>📅 Seit neuen Regeln (03.12.)</h2><div class="small">Vergleichsdaten noch nicht verfügbar.</div></div>';
+ const bm=N.benchmark||{},sp=N.spy||{};
+ const rows=[...(N.bots||[])].sort((a,b)=>(b.pct??-Infinity)-(a.pct??-Infinity));
+ const list=rows.length?'<table><tr><th>Bot</th><th class="r">Änderung</th><th class="r">Rendite</th></tr>'+rows.map(b=>'<tr><td>'+esc(b.name)+(b.source==='new_bot'?'<br><span class="small">seit '+td(b.base_at)+'</span>':'')+'</td><td class="r '+signCls(b.pnl_usd)+'">'+signedUsd(b.pnl_usd)+'</td><td class="r '+signCls(b.pct)+'"><b>'+pct(b.pct)+'</b></td></tr>').join('')+'</table>':'<div class="small">Keine Ausgangsdaten verfügbar.</div>';
+ return '<div class="since" id="since-1203"><div class="since-head"><h2>📅 Seit neuen Regeln (03.12.)</h2><div class="since-main"><b class="'+signCls(N.pct)+'">'+pct(N.pct)+'</b><span class="'+signCls(N.pnl_usd)+'">'+signedUsd(N.pnl_usd)+'</span></div></div>'
+ +(!N.complete?'<div class="small">Unvollständige Ausgangsdaten – Gesamtwert nicht verfügbar.</div>':'')
+ +'<div class="compare"><div><div class="l">'+(bm.symbols||22)+' Werte (Durchschnitt)</div><b class="'+signCls(bm.pct)+'">'+pct(bm.pct)+'</b></div><div><div class="l">S&amp;P 500 (SPY)</div><b class="'+signCls(sp.pct)+'">'+pct(sp.pct)+'</b></div></div>'
+ +sub('since-bots','Vergleich je Bot &amp; Ausgangswerte','<div class="small" style="margin:6px 0">Ab 03.12.2026, 22:02 MEZ'+(N.base_equity!=null?' · Ausgangswert '+usd(N.base_equity):'')+'</div>'+list
+ +'<div class="small" style="margin-top:8px">SPY'+(sp.base!=null?' ab Schlusskurs '+usd(sp.base)+' am 03.12.':'')+(sp.current!=null?' → '+usd(sp.current)+' ('+shortDate(sp.asof)+')':'')+'. Alle Renditen in US-Dollar.</div>')
+ +'</div>';
+}
+function arrangeDashboard(app){
+ const s=S,T=s.trades||[];
+ const get=k=>app.querySelector('details[data-k="'+k+'"]');
+ const B=[...(s.bots||[])].sort((a,b)=>(b.alive-a.alive)||(b.equity-a.equity));
+ const alive=B.filter(b=>b.alive);
+ const total=B.reduce((a,b)=>a+(b.equity||0),0),funded=B.reduce((a,b)=>a+(b.start_money||0),0);
+ const pnl=total-funded,pnlp=funded?pnl/funded*100:0;
+ const cash=alive.reduce((a,b)=>a+(b.cash||0),0),nOpen=alive.reduce((a,b)=>a+Object.keys(b.positions||{}).length,0);
+ const fx=Number(s.fx_eurusd)>0?Number(s.fx_eurusd):null;
+ const age=(Date.now()-new Date(s.last_cycle))/60000;
+ const health=s.health||{},hk=Object.keys(health),bad=hk.filter(k=>!health[k]);
+ const names={engine:'Engine',info:'Nachrichten',watchdog:'Überwachung',publisher:'Veröffentlichung',shadow_dm6:'Dual Momentum'};
+ let statusText='Prozesse OK',statusState='ok';
+ if(s._cached){statusText='Gespeicherte Daten';statusState='pause'}
+ else if(age>15){statusText='Daten veraltet';statusState='stop'}
+ else if(!hk.length){statusText='Letzter Zyklus aktuell'}
+ else if(bad.length){statusText='Fehler: '+bad.map(k=>names[k]||k).join(', ');statusState='stop'}
+ document.getElementById('upd').textContent='';
+ const dead=B.length-alive.length;
+ const hero=node('<section class="hero" aria-label="Gesamtübersicht"><div class="hero-label"><span>Gesamt · '+alive.length+' Bots'+(dead?' ('+dead+' tot)':'')+'</span>'+(fx?'<span>≈ '+f2(total/fx,0)+' €</span>':'')+'</div>'
+ +'<div class="hero-value">'+usd(total)+'</div>'
+ +'<div class="hero-change"><div><b class="'+signCls(pnlp)+'">'+pct(pnlp)+'</b> <span class="hero-delta '+signCls(pnl)+'">'+signedUsd(pnl)+'</span></div><span class="small">zu '+usd(funded,0)+' Startgeld</span></div>'
+ +'<div class="hero-meta">'+nOpen+' Positionen offen · Bargeld '+usd(cash,0)+'</div>'
+ +sinceCard(s)
+ +'<div class="statusline"><span class="ampel '+statusState+'"></span><span class="status-text">'+esc(statusText)+' · Stand '+berlinTime(s.published_at||s.last_cycle)+'</span></div></section>');
+
+ const alerts=app.querySelector(':scope > .alerts')||document.createElement('div');
+ const marketAlerts=node('<div class="alerts"></div>');
+ [...alerts.children].forEach(a=>{
+   if(a.classList.contains('pause')&&(a.textContent.includes('Marktfilter')||a.textContent.includes('Termin-Pause')))marketAlerts.appendChild(a);
+ });
+ const list=node('<div class="botlist"><div class="rank-head"><span>Bot</span><span>Konto</span><span>seit<br>Start</span><span>seit<br>03.12.</span><span></span></div></div>');
+ B.forEach((b,i)=>{
+   const d=get('bot-'+b.id);if(!d)return;
+   const inner=d.querySelector(':scope > .in');
+   const nv=((s.since_1203||{}).bots||[]).find(v=>String(v.id)===String(b.id));
+   const np=nv?nv.pct:null;
+   d.className='rank'+(b.alive?'':' dead');
+   const summary=d.querySelector(':scope > summary');
+   summary.innerHTML='<span class="rank-name"><span class="rank-num">'+(i+1)+'</span><span>'+(b.alive?'':'† ')+esc(b.name)+'</span></span><span class="rank-eq">'+usd(b.equity,0)+'</span>'
+     +'<span class="rank-periods"><span><span class="rank-label">seit Start</span> <span class="'+signCls(b.pnl_pct)+'">'+pct(b.pnl_pct)+'</span></span><span><span class="rank-label">seit 03.12.</span> <span class="'+signCls(np)+'">'+pct(np)+'</span></span></span>';
+   const children=[...inner.children];
+   const account=node(sub('a-'+b.id,'Konto &amp; Verlauf',''));
+   const accountIn=account.querySelector(':scope > div');
+   const secondary=[];
+   for(const c of children){
+     if(c.textContent.startsWith('Offene Positionen (')&&c.tagName==='DIV')break;
+     accountIn.appendChild(c);
+   }
+   for(const c of [...inner.children]){
+     if(c.matches('details[data-k]')){
+       if(c.dataset.k==='t-'+b.id)c.remove();
+       else secondary.push(c);
+     }else c.remove();
+   }
+   const n=Object.keys(b.positions||{}).length;
+   inner.innerHTML='<div class="detail-title">Offene Positionen ('+n+')</div>'+posRows(s,b)
+     +'<div class="detail-title">Letzte Trades</div>'+tradeRows(T.filter(t=>t.bot===b.id).slice(0,8),false);
+   accountIn.appendChild(node('<div class="small" style="margin-top:6px">Hebel aktuell: '+levTag(b)+'</div>'));
+   inner.appendChild(account);
+   secondary.forEach(c=>inner.appendChild(c));
+   list.appendChild(d);
+ });
+
+ const candle=app.querySelector('#candle-card');
+ const candles=node(sec('candles','🕯️ Live-Kerzencharts','',''));
+ candles.querySelector('.in').appendChild(candle);
+ candles.addEventListener('toggle',()=>{if(candles.open)requestAnimationFrame(drawCandleChart)});
+
+ const shadow=app.querySelector(':scope > .shadow-card');
+ let shadowSection=null;
+ if(shadow){
+   const H=s.shadow;
+   shadowSection=node(sec('shadow','🧪 Dual Momentum Top 6',usd(H.equity,0)+' · <span class="'+signCls(H.pnl_pct)+'">'+pct(H.pnl_pct)+'</span> · separater Vergleich',''));
+   shadowSection.classList.add('dm6');
+   shadowSection.querySelector('.in').appendChild(shadow);
+ }
+
+ for(const k of ['all-curve','all-trades','all-dec','univ','info','rules']){
+   const d=get(k);if(d){const el=d.querySelector(':scope > summary > .small');if(el)el.textContent='';}
+ }
+ const univ=get('univ');
+ if(univ)univ.querySelector('.in').prepend(node('<div class="small">EUR/USD '+f2(s.fx_eurusd,4)+'</div>'));
+ const RS=((s.rules||{}).regime||{}).status||{};
+ const blocked=['US','XETRA'].filter(k=>RS[k]&&!RS[k].ok).map(k=>k==='US'?'US':'DAX');
+ const paused=Object.values(s.event_block||{}).some(Boolean);
+ const marketSummary=[blocked.length?blocked.join(' & ')+': Kaufpause':'',paused?'Termin-Pause':''].filter(Boolean).join(' · ');
+ const markets=node(sec('markets','🌐 Markt &amp; Ereignisse',esc(marketSummary),''));
+ const mi=markets.querySelector('.in');
+ const strip=app.querySelector(':scope > .strip');if(strip)mi.appendChild(strip);
+ if(marketAlerts.children.length)mi.appendChild(marketAlerts);
+ for(const k of ['info','evo']){const d=get(k);if(d){d.classList.add('nested');mi.appendChild(d)}}
+
+ const frag=document.createDocumentFragment();
+ frag.append(hero);
+ if(alerts.children.length)frag.append(alerts);
+ frag.append(node('<div class="sect">Bot-Rangliste</div>'),list,node('<div class="sect">Weitere Ansichten</div>'),candles);
+ if(shadowSection)frag.append(shadowSection);
+ for(const k of ['all-trades','markets','all-curve','all-dec','univ','bt','rules']){
+   const d=k==='markets'?markets:get(k);if(d)frag.append(d);
+ }
+ const footer=app.querySelector(':scope > .note');if(footer)frag.append(footer);
+ app.replaceChildren(frag);
+}
+
 function render(){const s=S;const R=s.rules||{};const DEATH=R.death||5000;const now=Date.now();
  const age=(now-new Date(s.last_cycle))/60000;
  const B=[...(s.bots||[])].sort((a,b)=>(b.alive-a.alive)||(b.equity-a.equity));const alive=B.filter(b=>b.alive);const byId={};B.forEach(b=>{byId[b.id]=b;b.col=COL[(b.id-1)%COL.length]});
@@ -444,7 +678,7 @@ function render(){const s=S;const R=s.rules||{};const DEATH=R.death||5000;const 
  • Kosten ${usd(C.fee_usd)} je Trade + ${f2((C.slippage_pct||0)*100)} % Schlupf · Yahoo-Kurse (bis ~15 Min verzögert), Signale auf Tagesschlusskursen<br>
  • Keine echten Trades, kein echtes Geld, keine Anlageberatung</div>`);
  o+=`<div class="note">Start ${tm(s.started_at)} · Zyklus ${s.cycles} · letzter Zyklus ${tm(s.last_cycle)}<br>aktualisiert sich jede Minute</div>`;
- const app=document.getElementById('app');app.innerHTML=o;
+ const app=document.getElementById('app');app.innerHTML=o;arrangeDashboard(app);
  app.querySelectorAll('details[data-k]').forEach(d=>d.addEventListener('toggle',()=>{d.open?OPEN.add(d.dataset.k):OPEN.delete(d.dataset.k)}));
  app.querySelectorAll('[data-go]').forEach(btn=>btn.addEventListener('click',()=>{const d=app.querySelector(`details[data-k="${btn.dataset.go}"]`);if(d){d.open=true;OPEN.add(d.dataset.k);d.scrollIntoView({behavior:'smooth',block:'start'})}}));
  app.querySelectorAll('[data-chart]').forEach(btn=>btn.addEventListener('click',()=>jumpToChart(btn.dataset.chart)));
